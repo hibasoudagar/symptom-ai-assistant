@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>🤖 Symptom AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <span class="me-2">🤖</span> Symptom AI Assistant
+    </a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="hero" class="d-flex flex-column justify-content-center align-items-center text-center vh-100">
+  <div class="container">
+    <h1 class="display-4 fw-bold text-info">Welcome to Symptom AI Assistant</h1>
+    <p id="hero-tagline" class="lead mt-3 text-light"></p>
+    <!-- Start button placed directly under tagline -->
+    <div class="mt-4">
+      <button id="startBtn" class="btn btn-lg btn-info px-4 d-none" onclick="startChat()">Start Chat</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- Chat Section -->
+<section id="chat-section" class="container my-5 d-none">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="text-info">💬 Chat</h4>
+    <button class="btn btn-outline-light btn-sm" onclick="goBack()">⬅ Back</button>
+  </div>
+
+  <div class="chat-box p-3">
+    <div id="chat"></div>
+    <div class="input-group mt-2">
+      <input type="text" id="message" class="form-control bg-dark text-light border-0"
+        placeholder="Describe your symptoms..." onkeypress="if(event.key==='Enter') sendMessage()" />
+      <button class="btn btn-success" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- Back to Top Button -->
+<button id="backToTop" class="btn btn-info rounded-circle shadow">
+  <i class="bi bi-arrow-up"></i>
+</button>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// --- Hero typing animation ---
+document.addEventListener("DOMContentLoaded", () => {
+  const text = "Not feeling well? Describe your symptoms and get instant AI-powered insights.";
+  const tagline = document.getElementById("hero-tagline");
+  const startBtn = document.getElementById("startBtn");
+  let i = 0;
+
+  function typeEffect() {
+    if (i < text.length) {
+      tagline.textContent += text.charAt(i);
+      i++;
+      setTimeout(typeEffect, 50);
+    } else {
+      // Show Start Chat button with animation
+      startBtn.classList.remove("d-none");
+      startBtn.classList.add("fade-in-up");
+    }
+  }
+  typeEffect();
+});
+
+
+// --- Navigation between Hero and Chat ---
+function startChat() {
+  document.getElementById("hero").classList.add("d-none");
+  document.getElementById("chat-section").classList.remove("d-none");
+}
+function goBack() {
+  document.getElementById("chat-section").classList.add("d-none");
+  document.getElementById("hero").classList.remove("d-none");
+}
+// ESC key to go back
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    goBack();
+  }
+});
+
+// --- Chat functions ---
+function typeWriter(element, text, speed=25) {
+  let i = 0;
+  function typing() {
+    if (i < text.length) {
+      element.innerHTML = marked.parse(text.substring(0, i+1));
+      i++;
+      setTimeout(typing, speed);
+    }
+  }
+  typing();
+}
+
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const chat = document.getElementById("chat");
+  const userText = input.value.trim();
+  if (!userText) return;
+
+  // User message
+  const userDiv = document.createElement("div");
+  userDiv.className = "message user";
+  userDiv.textContent = userText;
+  chat.appendChild(userDiv);
+  chat.scrollTop = chat.scrollHeight;
+  input.value = "";
+
+  // Typing indicator
+  const typingDiv = document.createElement("div");
+  typingDiv.className = "message bot";
+  typingDiv.innerHTML = `<span class="bot-icon">🤖</span> <em>Bot is typing<span id="dots">...</span></em>`;
+  chat.appendChild(typingDiv);
+  chat.scrollTop = chat.scrollHeight;
+
+  let dotCount = 0;
+  const dotInterval = setInterval(() => {
+    dotCount = (dotCount + 1) % 4;
+    document.getElementById("dots").textContent = ".".repeat(dotCount);
+  }, 500);
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: userText })
+    });
+    const data = await res.json();
+
+    clearInterval(dotInterval);
+    typingDiv.remove();
+
+    // Bot reply
+    const botDiv = document.createElement("div");
+    botDiv.className = "message bot";
+
+    const icon = document.createElement("span");
+    icon.className = "bot-icon";
+    icon.textContent = "🤖";
+    botDiv.appendChild(icon);
+
+    const textSpan = document.createElement("div");
+    botDiv.appendChild(textSpan);
+
+    let botText = data.html || data.reply || "⚠️ No response from server.";
+    botText = botText.replace(/"""/g, ""); // clean triple quotes
+
+    chat.appendChild(botDiv);
+    chat.scrollTop = chat.scrollHeight;
+
+    typeWriter(textSpan, botText);
+
+    // Copy & Share
+    const tools = document.createElement("div");
+    tools.className = "bot-tools";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "tool-btn";
+    copyBtn.textContent = "📋 Copy";
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(textSpan.innerText);
+      copyBtn.textContent = "✅ Copied!";
+      setTimeout(() => copyBtn.textContent = "📋 Copy", 1500);
+    };
+
+    const shareBtn = document.createElement("button");
+    shareBtn.className = "tool-btn";
+    shareBtn.textContent = "🔗 Share";
+    shareBtn.onclick = async () => {
+      if (navigator.share) {
+        await navigator.share({ text: textSpan.innerText });
+      } else {
+        alert("Sharing not supported in this browser.");
+      }
+    };
+
+    tools.appendChild(copyBtn);
+    tools.appendChild(shareBtn);
+    botDiv.appendChild(tools);
+
+    chat.scrollTop = chat.scrollHeight;
+
+  } catch (err) {
+    clearInterval(dotInterval);
+    typingDiv.remove();
+    const errorDiv = document.createElement("div");
+    errorDiv.className = "message bot";
+    errorDiv.textContent = "⚠️ Error fetching response.";
+    chat.appendChild(errorDiv);
+  }
+}
+
+// --- Back to Top ---
+window.onscroll = function() {
+  const btn = document.getElementById("backToTop");
+  if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+    btn.style.display = "block";
+  } else {
+    btn.style.display = "none";
+  }
+};
+document.getElementById("backToTop").onclick = function() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+</script>
+</body>
+</html>

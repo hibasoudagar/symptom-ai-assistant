@@ -1,0 +1,189 @@
+/* Global Dark Theme */
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f1f5f9;
+  margin: 0;
+}
+
+.navbar, footer {
+  background: #0f172a !important;
+  color: #e2e8f0;
+}
+
+/* Hero typing effect */
+#hero-tagline {
+  border-right: 2px solid #38bdf8;
+  white-space: nowrap;
+  overflow: hidden;
+  display: inline-block;
+  animation: blinkCursor 0.8s infinite;
+}
+
+@keyframes blinkCursor {
+  50% { border-color: transparent; }
+}
+
+/* Start button */
+#startBtn {
+  background-color: #0ea5e9;   /* blue */
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#startBtn:hover {
+  background-color: #0284c7;   /* darker blue */
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.6);
+}
+
+/* Start button animation */
+.fade-in-up {
+  animation: fadeInUpBtn 0.8s ease forwards;
+}
+
+@keyframes fadeInUpBtn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Chat Box */
+.chat-box {
+  height: 75vh;
+  background: #111827;
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #1e293b;
+  position: relative; /* for sticky input */
+}
+
+/* Chat messages */
+#chat {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 60px; /* reserve space for input */
+}
+
+/* Message bubbles */
+.message {
+  padding: 12px 16px;
+  border-radius: 18px;
+  max-width: 75%;
+  line-height: 1.5;
+  word-wrap: break-word;
+  font-size: 0.95rem;
+  animation: fadeInUp 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.user {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+}
+
+.bot {
+  background: #1f2937;
+  color: #f3f4f6;
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  border: 1px solid #374151;
+}
+
+.bot-icon {
+  font-size: 1.1em;
+  margin-right: 8px;
+}
+
+.bot-tools {
+  margin-top: 6px;
+  font-size: 0.8em;
+  display: flex;
+  gap: 10px;
+}
+
+.tool-btn {
+  border: none;
+  background: #374151;
+  color: #e5e7eb;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.75em;
+  transition: background 0.2s;
+}
+
+.tool-btn:hover {
+  background: #4b5563;
+}
+
+/* Input area fixed at bottom */
+.input-group {
+  position: absolute;
+  bottom: 10px;
+  left: 15px;
+  right: 15px;
+  z-index: 10;
+}
+
+.input-group input {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border: 1px solid #374151 !important;
+  border-radius: 12px 0 0 12px !important;
+}
+
+.input-group input:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: none !important;
+}
+
+.input-group button {
+  border-radius: 0 12px 12px 0 !important;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* Back to Top */
+#backToTop {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  display: none;
+  width: 45px;
+  height: 45px;
+  border: none;
+  transition: all 0.3s ease;
+  z-index: 999;
+}
+
+#backToTop:hover {
+  background-color: #0ea5e9 !important;
+  transform: translateY(-3px);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Ensure Start button is below tagline */
+#startBtn {
+  margin-top: 15px;
+}
